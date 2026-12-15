@@ -11,15 +11,50 @@ function updateCount() {
   count.textContent = list.querySelectorAll(".fav-button.is-favorite").length;
 }
 
-// Задание 1. На input в searchInput переберите .idea-card через querySelectorAll().
-// Сравните data-title с запросом в нижнем регистре и переключите is-hidden.
-
-// Задание 2. На keydown в searchInput обработайте Escape:
-// очистите поле и вызовите обновление поиска (можно dispatchEvent(new Event("input"))).
-
-// Задание 3. На submit формы создайте li.idea-card, span и button.fav-button.
-// Запишите data-title, добавьте в список и очистите поле.
-// Обновите фильтр, чтобы новая карточка сразу отображалась корректно.
-
-// Задание 4. Подключите один click к list. Найдите .fav-button через closest().
-// Переключите is-favorite, aria-pressed и символ ☆ / ★. Вызовите updateCount().
+function filterIdeas() {
+  const query = searchInput.value.trim().toLowerCase();
+  for (const card of list.querySelectorAll(".idea-card")) {
+    const matches = card.dataset.title.toLowerCase().includes(query);
+    card.classList.toggle("is-hidden", !matches);
+  }
+}
+searchInput.addEventListener("input", filterIdeas);
+searchInput.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    searchInput.value = "";
+    filterIdeas();
+  }
+});
+ideaForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const title = ideaInput.value.trim();
+  if (!title) {
+    status.textContent = "Введите идею.";
+    return;
+  }
+  const card = document.createElement("li");
+  card.className = "idea-card";
+  card.dataset.title = title;
+  const label = document.createElement("span");
+  label.textContent = title;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "fav-button";
+  button.textContent = "☆";
+  button.setAttribute("aria-label", "Избранное");
+  button.setAttribute("aria-pressed", "false");
+  card.append(label, button);
+  list.append(card);
+  ideaInput.value = "";
+  status.textContent = "Идея добавлена.";
+  filterIdeas();
+});
+list.addEventListener("click", (event) => {
+  const button = event.target.closest(".fav-button");
+  if (!button) return;
+  const favorite = button.classList.toggle("is-favorite");
+  button.textContent = favorite ? "★" : "☆";
+  button.setAttribute("aria-pressed", String(favorite));
+  updateCount();
+});
+updateCount();
